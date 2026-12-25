@@ -1,3 +1,5 @@
+import { GAME_CONFIG } from "./config.js";
+
 const STORAGE_KEY = "mainClearCount";
 
 export const state = {
@@ -6,9 +8,12 @@ export const state = {
   streak: 0,
   tiles: [],
   dock: [],
+  history: [], // 1手戻す用のタイルID履歴
+  items: { ...GAME_CONFIG.INITIAL_ITEMS },
   timeLeft: 90,
   timerId: null,
-  isPlaying: false
+  isPlaying: false,
+  isMuted: false
 };
 
 export function incrementMainClearCount() {
@@ -18,6 +23,9 @@ export function incrementMainClearCount() {
 
 export function resetRoundState(initialTime) {
   state.dock = [];
+  state.history = [];
+  state.items = { ...GAME_CONFIG.INITIAL_ITEMS };
   state.timeLeft = initialTime;
   state.isPlaying = true;
 }
+
