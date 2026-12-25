@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>トリプルタイルパズル</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app-container">
+    <!-- ホーム画面 -->
+    <section id="home-screen" class="screen active">
+      <h1 class="game-title">TILE MATCH 3</h1>
+
+      <div class="mode-selector">
+        <button id="btn-mode-main" class="mode-btn active">メインモード</button>
+        <button id="btn-mode-free" class="mode-btn">フリーモード</button>
+      </div>
+
+      <!-- メインモード選択時のみ表示 -->
+      <div id="main-mode-info" class="info-box">
+        <p class="clear-count">累計ステージクリア数: <span id="main-clear-count">0</span></p>
+        <p class="next-stage-label">次のステージ: <span id="next-stage-num">1</span></p>
+      </div>
+
+      <!-- フリーモード選択時のみ表示 -->
+      <div id="free-mode-info" class="info-box hidden">
+        <label for="difficulty-select">難易度（牌数）を選択:</label>
+        <select id="difficulty-select">
+          <option value="easy">かんたん (36枚)</option>
+          <option value="normal" selected>ふつう (54枚)</option>
+          <option value="hard">むずかしい (72枚)</option>
+        </select>
+      </div>
+
+      <button id="btn-start" class="primary-btn">ゲームスタート</button>
+    </section>
+
+    <!-- ゲーム画面 -->
+    <section id="game-screen" class="screen">
+      <header class="game-header">
+        <button id="btn-back-home" class="small-btn">ホームへ</button>
+        <div class="status-group">
+          <span id="stage-badge" class="badge">STAGE 1</span>
+          <span class="badge">連勝: <strong id="streak-count">0</strong></span>
+          <span class="badge timer">残り: <strong id="timer-display">90</strong>秒</span>
+        </div>
+      </header>
+
+      <!-- ボスステージ突入演出オーバーレイ -->
+      <div id="boss-banner" class="boss-banner hidden">
+        <div class="boss-banner-text">⚠️ BOSS STAGE - 難しい ⚠️</div>
+      </div>
+
+      <!-- 立体タイル盤面 -->
+      <div id="board-container" class="board-container"></div>
+
+      <!-- 待機ゾーン（上限8つ） -->
+      <div class="dock-wrapper">
+        <div id="dock-container" class="dock-container">
+          <!-- JSで8スロット生成 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 結果・コンティニューモーダル -->
+    <div id="result-modal" class="modal hidden">
+      <div class="modal-content">
+        <h2 id="modal-title">STAGE CLEAR!</h2>
+        <p id="modal-desc">見事すべてのタイルを消しました！</p>
+        <div class="modal-actions">
+          <button id="btn-continue" class="secondary-btn hidden">コンティニュー（時間延長＆整理）</button>
+          <button id="btn-next" class="primary-btn">次のステージへ</button>
+          <button id="btn-retry" class="primary-btn hidden">リトライ</button>
+          <button id="btn-modal-home" class="small-btn">ホームに戻る</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
