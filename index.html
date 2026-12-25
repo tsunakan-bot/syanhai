@@ -61,17 +61,23 @@
         <div id="dock-container" class="dock-container"></div>
       </div>
 
-      <!-- お助けアイテムバー -->
-      <div class="item-bar">
-        <button id="btn-item-undo" class="item-btn">
-          ↩️ 1手戻す <span id="count-undo" class="item-count">1</span>
+      <!-- お助けアイテム開閉エリア -->
+      <div class="item-section">
+        <button id="btn-toggle-items" class="item-toggle-btn" type="button">
+          🎒 お助けアイテムを開く ▲
         </button>
-        <button id="btn-item-escape" class="item-btn">
-          ⬆️ 3枚退避 <span id="count-escape" class="item-count">1</span>
-        </button>
-        <button id="btn-item-shuffle" class="item-btn">
-          🔀 シャッフル <span id="count-shuffle" class="item-count">1</span>
-        </button>
+
+        <div id="item-drawer" class="item-bar hidden">
+          <button id="btn-item-undo" class="item-btn" type="button" data-item="undo">
+            ↩️ 1手戻す <span id="count-undo" class="item-count">1</span>
+          </button>
+          <button id="btn-item-escape" class="item-btn" type="button" data-item="escape">
+            ⬆️ 3枚退避 <span id="count-escape" class="item-count">1</span>
+          </button>
+          <button id="btn-item-shuffle" class="item-btn" type="button" data-item="shuffle">
+            🔀 シャッフル <span id="count-shuffle" class="item-count">1</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -93,4 +99,3 @@
   <script type="module" src="./js/main.js"></script>
 </body>
 </html>
-
