@@ -44,6 +44,7 @@
           <span id="stage-badge" class="badge">STAGE 1</span>
           <span class="badge">連勝: <strong id="streak-count">0</strong></span>
           <span class="badge timer">残り: <strong id="timer-display">90</strong>秒</span>
+          <button id="btn-mute" class="icon-btn" title="音量切替">🔊</button>
         </div>
       </header>
 
@@ -58,6 +59,19 @@
       <!-- 待機ゾーン（上限8つ） -->
       <div class="dock-wrapper">
         <div id="dock-container" class="dock-container"></div>
+      </div>
+
+      <!-- お助けアイテムバー -->
+      <div class="item-bar">
+        <button id="btn-item-undo" class="item-btn">
+          ↩️ 1手戻す <span id="count-undo" class="item-count">1</span>
+        </button>
+        <button id="btn-item-escape" class="item-btn">
+          ⬆️ 3枚退避 <span id="count-escape" class="item-count">1</span>
+        </button>
+        <button id="btn-item-shuffle" class="item-btn">
+          🔀 シャッフル <span id="count-shuffle" class="item-count">1</span>
+        </button>
       </div>
     </section>
 
@@ -79,3 +93,4 @@
   <script type="module" src="./js/main.js"></script>
 </body>
 </html>
+
