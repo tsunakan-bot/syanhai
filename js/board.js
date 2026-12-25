@@ -1,6 +1,5 @@
 import { GENRES, GAME_CONFIG } from "./config.js";
 
-// ランダムなジャンルと積み上がりパターンで盤面を生成
 export function createBoardTiles(totalTiles, typeCount, isHard) {
   const genreKeys = Object.keys(GENRES);
   const randomGenre = GENRES[genreKeys[Math.floor(Math.random() * genreKeys.length)]];
@@ -15,7 +14,6 @@ export function createBoardTiles(totalTiles, typeCount, isHard) {
     }
   }
 
-  // 難易度に応じたシャッフル調整
   if (!isHard) {
     iconPool.sort(() => Math.random() - 0.5);
   } else {
@@ -36,22 +34,19 @@ export function createBoardTiles(totalTiles, typeCount, isHard) {
     let x, y;
 
     if (patternType === 0) {
-      // ピラミッド型
       const cols = 6 - Math.min(layer, 3);
       const col = i % cols;
       const row = Math.floor((i % 14) / cols);
       x = 170 - (cols * 48) / 2 + col * 48 + (layer % 2) * 8;
-      y = 40 + row * 56 - layer * 4;
+      y = 30 + row * 54 - layer * 4;
     } else if (patternType === 1) {
-      // ツインタワー型
       const isRight = i % 2 === 0;
       const localIdx = Math.floor(i / 2) % 9;
       x = (isRight ? 185 : 35) + (localIdx % 3) * 44;
-      y = 50 + Math.floor(localIdx / 3) * 54 - layer * 5;
+      y = 40 + Math.floor(localIdx / 3) * 52 - layer * 5;
     } else {
-      // ランダム積層型
       x = 30 + Math.floor(Math.random() * 6) * 46;
-      y = 30 + Math.floor(Math.random() * 5) * 54 - layer * 3;
+      y = 25 + Math.floor(Math.random() * 5) * 52 - layer * 3;
     }
 
     tiles.push({ id: i, x, y, z: layer, icon: iconPool[i], removed: false });
@@ -60,7 +55,6 @@ export function createBoardTiles(totalTiles, typeCount, isHard) {
   return tiles;
 }
 
-// 上にタイルが重なっているか判定
 export function isTileBlocked(target, allTiles) {
   return allTiles.some((other) => {
     if (other.removed || other.id === target.id || other.z <= target.z) return false;
@@ -68,7 +62,7 @@ export function isTileBlocked(target, allTiles) {
   });
 }
 
-// 待機ゾーン内の3つ揃いを消去して新しい配列を返す
+// 3つ揃い消去処理（消去が発生したら matched: true を返す）
 export function resolveDockMatches(dock) {
   const counts = {};
   dock.forEach((t) => {
@@ -76,17 +70,24 @@ export function resolveDockMatches(dock) {
   });
 
   let updatedDock = [...dock];
+  let matched = false;
+  const matchedIds = new Set();
+
   for (const [icon, count] of Object.entries(counts)) {
     if (count >= GAME_CONFIG.MATCH_COUNT) {
+      matched = true;
       let removed = 0;
       updatedDock = updatedDock.filter((t) => {
         if (t.icon === icon && removed < GAME_CONFIG.MATCH_COUNT) {
           removed++;
+          matchedIds.add(t.id);
           return false;
         }
         return true;
       });
     }
   }
-  return updatedDock;
+
+  return { updatedDock, matched, matchedIds };
 }
+
