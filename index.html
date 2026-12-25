@@ -2,9 +2,421 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>トリプルタイルパズル</title>
-  <link rel="stylesheet" href="style.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+      color: #1e293b;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: background 0.6s ease;
+    }
+
+    body.boss-mode {
+      background: radial-gradient(circle at center, #450a0a 0%, #1e1b4b 60%, #090d16 100%);
+      color: #f8fafc;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 440px;
+      height: 100dvh;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+      justify-content: space-between;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* ホーム画面 */
+    #home-screen {
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .game-title {
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #0284c7;
+      text-shadow: 2px 2px 0 #ffffff;
+    }
+
+    .mode-selector {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .mode-btn {
+      flex: 1;
+      padding: 12px;
+      border: 2px solid #0284c7;
+      background: #ffffff;
+      color: #0284c7;
+      border-radius: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    .info-box {
+      background: rgba(255, 255, 255, 0.9);
+      padding: 18px;
+      border-radius: 16px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .clear-count {
+      font-size: 1.15rem;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    select {
+      margin-top: 8px;
+      padding: 8px;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      width: 85%;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 14px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      background: #f59e0b;
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #d97706;
+    }
+
+    .primary-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #d97706;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 12px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      background: #10b981;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .small-btn {
+      padding: 6px 10px;
+      background: #64748b;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.9);
+      border: none;
+      border-radius: 8px;
+      padding: 4px 7px;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    /* ゲーム画面ヘッダー */
+    .game-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.9);
+      color: #1e293b;
+      padding: 5px 7px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    body.boss-mode .badge {
+      background: #7f1d1d;
+      color: #fecaca;
+      border: 1px solid #ef4444;
+    }
+
+    /* ボス突入バナー */
+    .boss-banner {
+      position: fixed;
+      top: 38%;
+      left: 0;
+      width: 100%;
+      background: linear-gradient(90deg, transparent, #dc2626, transparent);
+      color: #ffffff;
+      text-align: center;
+      padding: 14px 0;
+      font-size: 1.3rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      z-index: 50;
+      animation: bossFlash 2.2s forwards;
+      pointer-events: none;
+    }
+
+    @keyframes bossFlash {
+      0% { opacity: 0; transform: scaleX(0.5); }
+      20% { opacity: 1; transform: scaleX(1); }
+      80% { opacity: 1; transform: scaleX(1); }
+      100% { opacity: 0; transform: scaleX(1.2); }
+    }
+
+    /* 盤面ラッパー（スマホの縦幅に合わせて自動縮小） */
+    .board-area {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .board-container {
+      position: relative;
+      width: 340px;
+      height: 350px;
+      transform: scale(0.88);
+      transform-origin: center center;
+    }
+
+    @media (max-height: 700px) {
+      .board-container {
+        transform: scale(0.76);
+      }
+    }
+
+    .tile {
+      position: absolute;
+      width: 46px;
+      height: 54px;
+      background: #ffffff;
+      border-radius: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.65rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #cbd5e1, 0 5px 8px rgba(0, 0, 0, 0.2);
+      border: 1px solid #e2e8f0;
+      transition: transform 0.12s, filter 0.2s;
+    }
+
+    .tile.blocked {
+      filter: brightness(0.6);
+      cursor: not-allowed;
+    }
+
+    /* 下部コントロールエリア */
+    .bottom-controls {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .dock-wrapper {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.25);
+      padding: 6px;
+      border-radius: 14px;
+    }
+
+    .dock-container {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 4px;
+      height: 46px;
+    }
+
+    .dock-slot {
+      background: rgba(255, 255, 255, 0.45);
+      border-radius: 7px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.35rem;
+    }
+
+    .dock-slot.filled {
+      background: #ffffff;
+      box-shadow: 0 2px 0 #cbd5e1;
+      animation: popIn 0.15s ease-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.6); }
+      100% { transform: scale(1); }
+    }
+
+    .item-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .item-toggle-btn {
+      width: 100%;
+      padding: 9px;
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #0369a1;
+    }
+
+    .item-bar {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .item-btn {
+      background: #ffffff;
+      color: #0f172a;
+      border: 2px solid #38bdf8;
+      border-radius: 10px;
+      padding: 8px 2px;
+      font-size: 0.74rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      white-space: nowrap;
+      box-shadow: 0 2px 0 #0284c7;
+    }
+
+    .item-btn * {
+      pointer-events: none;
+    }
+
+    .item-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+      border-color: #94a3b8;
+    }
+
+    .item-count {
+      background: #0284c7;
+      color: #ffffff;
+      font-size: 0.7rem;
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
+
+    /* モーダル */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .modal-content {
+      background: #ffffff;
+      color: #1e293b;
+      padding: 24px;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+    }
+
+    .modal-content h2 {
+      margin-bottom: 8px;
+      font-size: 1.5rem;
+    }
+
+    .modal-content p {
+      margin-bottom: 16px;
+      color: #475569;
+      font-size: 0.95rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
 </head>
 <body>
   <div id="app" class="app-container">
@@ -17,13 +429,11 @@
         <button id="btn-mode-free" class="mode-btn">フリーモード</button>
       </div>
 
-      <!-- メインモード選択時のみ表示 -->
       <div id="main-mode-info" class="info-box">
         <p class="clear-count">累計ステージクリア数: <span id="main-clear-count">0</span></p>
         <p class="next-stage-label">次のステージ: <span id="next-stage-num">1</span></p>
       </div>
 
-      <!-- フリーモード選択時のみ表示 -->
       <div id="free-mode-info" class="info-box hidden">
         <label for="difficulty-select">難易度（牌数）を選択:</label>
         <select id="difficulty-select">
@@ -48,40 +458,40 @@
         </div>
       </header>
 
-      <!-- ボスステージ突入演出オーバーレイ -->
       <div id="boss-banner" class="boss-banner hidden">
         <div class="boss-banner-text">⚠️ BOSS STAGE - 難しい ⚠️</div>
       </div>
 
-      <!-- 立体タイル盤面 -->
-      <div id="board-container" class="board-container"></div>
-
-      <!-- 待機ゾーン（上限8つ） -->
-      <div class="dock-wrapper">
-        <div id="dock-container" class="dock-container"></div>
+      <div class="board-area">
+        <div id="board-container" class="board-container"></div>
       </div>
 
-      <!-- お助けアイテム開閉エリア -->
-      <div class="item-section">
-        <button id="btn-toggle-items" class="item-toggle-btn" type="button">
-          🎒 お助けアイテムを開く ▲
-        </button>
+      <div class="bottom-controls">
+        <div class="dock-wrapper">
+          <div id="dock-container" class="dock-container"></div>
+        </div>
 
-        <div id="item-drawer" class="item-bar hidden">
-          <button id="btn-item-undo" class="item-btn" type="button" data-item="undo">
-            ↩️ 1手戻す <span id="count-undo" class="item-count">1</span>
+        <div class="item-section">
+          <button id="btn-toggle-items" class="item-toggle-btn" type="button">
+            🎒 お助けアイテムを開く ▲
           </button>
-          <button id="btn-item-escape" class="item-btn" type="button" data-item="escape">
-            ⬆️ 3枚退避 <span id="count-escape" class="item-count">1</span>
-          </button>
-          <button id="btn-item-shuffle" class="item-btn" type="button" data-item="shuffle">
-            🔀 シャッフル <span id="count-shuffle" class="item-count">1</span>
-          </button>
+
+          <div id="item-drawer" class="item-bar hidden">
+            <button id="btn-item-undo" class="item-btn" type="button" data-item="undo">
+              ↩️ 1手戻す <span id="count-undo" class="item-count">1</span>
+            </button>
+            <button id="btn-item-escape" class="item-btn" type="button" data-item="escape">
+              ⬆️ 3枚退避 <span id="count-escape" class="item-count">1</span>
+            </button>
+            <button id="btn-item-shuffle" class="item-btn" type="button" data-item="shuffle">
+              🔀 シャッフル <span id="count-shuffle" class="item-count">1</span>
+            </button>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 結果・コンティニューモーダル -->
+    <!-- 結果モーダル -->
     <div id="result-modal" class="modal hidden">
       <div class="modal-content">
         <h2 id="modal-title">STAGE CLEAR!</h2>
