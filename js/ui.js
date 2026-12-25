@@ -14,12 +14,19 @@ export const els = {
   difficultySelect: document.getElementById("difficulty-select"),
   btnStart: document.getElementById("btn-start"),
   btnBackHome: document.getElementById("btn-back-home"),
+  btnMute: document.getElementById("btn-mute"),
   stageBadge: document.getElementById("stage-badge"),
   streakCount: document.getElementById("streak-count"),
   timerDisplay: document.getElementById("timer-display"),
   bossBanner: document.getElementById("boss-banner"),
   boardContainer: document.getElementById("board-container"),
   dockContainer: document.getElementById("dock-container"),
+  btnItemUndo: document.getElementById("btn-item-undo"),
+  btnItemEscape: document.getElementById("btn-item-escape"),
+  btnItemShuffle: document.getElementById("btn-item-shuffle"),
+  countUndo: document.getElementById("count-undo"),
+  countEscape: document.getElementById("count-escape"),
+  countShuffle: document.getElementById("count-shuffle"),
   resultModal: document.getElementById("result-modal"),
   modalTitle: document.getElementById("modal-title"),
   modalDesc: document.getElementById("modal-desc"),
@@ -64,6 +71,16 @@ export function updateHeaderStatus(stageText) {
   if (stageText) els.stageBadge.textContent = stageText;
   els.streakCount.textContent = state.streak;
   els.timerDisplay.textContent = state.timeLeft;
+}
+
+export function updateItemButtons() {
+  els.countUndo.textContent = state.items.undo;
+  els.countEscape.textContent = state.items.escape;
+  els.countShuffle.textContent = state.items.shuffle;
+
+  els.btnItemUndo.disabled = state.items.undo <= 0 || state.history.length === 0;
+  els.btnItemEscape.disabled = state.items.escape <= 0 || state.dock.length === 0;
+  els.btnItemShuffle.disabled = state.items.shuffle <= 0;
 }
 
 export function renderBoard(onSelectTile) {
@@ -122,3 +139,4 @@ export function showResultModal(isClear, message) {
 export function hideResultModal() {
   els.resultModal.classList.add("hidden");
 }
+
