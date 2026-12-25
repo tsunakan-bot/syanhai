@@ -40,17 +40,38 @@ function bindEvents() {
     els.btnMute.textContent = state.isMuted ? "🔇" : "🔊";
   });
 
-  // お助けアイテムイベント
-  els.btnItemUndo.addEventListener("click", () => {
-    if (useUndoItem()) refreshPlayfield();
-  });
+  // アイテムメニューの開閉ボタン
+  const toggleBtn = document.getElementById("btn-toggle-items");
+  const itemDrawer = document.getElementById("item-drawer");
+  if (toggleBtn && itemDrawer) {
+    toggleBtn.addEventListener("click", () => {
+      const isHidden = itemDrawer.classList.toggle("hidden");
+      toggleBtn.textContent = isHidden
+        ? "🎒 お助けアイテムを開く ▲"
+        : "🎒 お助けアイテムを閉じる ▼";
+      updateItemButtons();
+    });
+  }
 
-  els.btnItemEscape.addEventListener("click", () => {
-    if (useEscapeItem()) refreshPlayfield();
-  });
+  // お助けアイテムの各ボタン（イベント委譲で確実に反応させる）
+  document.addEventListener("click", (e) => {
+    const itemBtn = e.target.closest(".item-btn");
+    if (!itemBtn || itemBtn.disabled) return;
 
-  els.btnItemShuffle.addEventListener("click", () => {
-    if (useShuffleItem()) refreshPlayfield();
+    const itemType = itemBtn.dataset.item;
+    let used = false;
+
+    if (itemType === "undo") {
+      used = useUndoItem();
+    } else if (itemType === "escape") {
+      used = useEscapeItem();
+    } else if (itemType === "shuffle") {
+      used = useShuffleItem();
+    }
+
+    if (used) {
+      refreshPlayfield();
+    }
   });
 
   els.btnNext.addEventListener("click", () => {
@@ -81,6 +102,14 @@ function returnHome() {
 
 function startGame() {
   showScreen("game");
+
+  // ステージ開始時はアイテムメニューを閉じた状態にリセット
+  const toggleBtn = document.getElementById("btn-toggle-items");
+  const itemDrawer = document.getElementById("item-drawer");
+  if (toggleBtn && itemDrawer) {
+    itemDrawer.classList.add("hidden");
+    toggleBtn.textContent = "🎒 お助けアイテムを開く ▲";
+  }
 
   let difficulty = "normal";
   let isBoss = false;
@@ -129,7 +158,6 @@ function handleSelectTile(tile) {
 
   if (matched) {
     sound.match();
-    // 揃って消えたタイルは「1手戻す」対象から除外
     state.history = state.history.filter((id) => !matchedIds.has(id));
   }
 
@@ -207,4 +235,3 @@ function handleContinue() {
 }
 
 init();
-
