@@ -3,7 +3,12 @@ export const GAME_CONFIG = {
   MATCH_COUNT: 3,
   BOSS_INTERVAL: 5,
   CONTINUE_BONUS_TIME: 45,
-  CONTINUE_RETURN_TILES: 3
+  CONTINUE_RETURN_TILES: 3,
+  INITIAL_ITEMS: {
+    undo: 1,
+    escape: 1,
+    shuffle: 1
+  }
 };
 
 export const GENRES = {
@@ -18,3 +23,4 @@ export const DIFFICULTY_SETTINGS = {
   normal: { total: 54, types: 10, time: 110 },
   hard: { total: 72, types: 12, time: 130 }
 };
+
