@@ -4,7 +4,8 @@ import {
   incrementMainClearCount,
   resetRoundState,
   saveInitialBoard,
-  restoreInitialBoard
+  restoreInitialBoard,
+  clearSavedBoard
 } from "./state.js";
 import { createBoardTiles, resolveDockMatches } from "./board.js";
 import { sound } from "./sound.js";
@@ -38,7 +39,7 @@ function bindEvents() {
     updateHomeUI();
   });
 
-  els.btnStart.addEventListener("click", () => startGame(false));
+  els.btnStart.addEventListener("click", startGame);
   els.btnBackHome.addEventListener("click", returnHome);
 
   els.btnMute.addEventListener("click", () => {
@@ -80,13 +81,12 @@ function bindEvents() {
 
   els.btnNext.addEventListener("click", () => {
     hideResultModal();
-    startGame(false);
+    startGame();
   });
 
-  // リトライ時は同じ配置で開始
   els.btnRetry.addEventListener("click", () => {
     hideResultModal();
-    startGame(true);
+    startGame();
   });
 
   els.btnContinue.addEventListener("click", handleContinue);
@@ -104,7 +104,7 @@ function returnHome() {
   updateHomeUI();
 }
 
-function startGame(isRetry = false) {
+function startGame() {
   showScreen("game");
 
   const toggleBtn = document.getElementById("btn-toggle-items");
@@ -117,10 +117,12 @@ function startGame(isRetry = false) {
   let difficulty = "normal";
   let isBoss = false;
   let stageLabel = "";
+  let metaKey = "";
 
   if (state.mode === "main") {
     const currentStage = state.mainClearCount + 1;
     stageLabel = `STAGE ${currentStage}`;
+    metaKey = `main_${currentStage}`;
     if (currentStage % GAME_CONFIG.BOSS_INTERVAL === 0) {
       difficulty = "hard";
       isBoss = true;
@@ -128,6 +130,7 @@ function startGame(isRetry = false) {
   } else {
     difficulty = els.difficultySelect.value;
     stageLabel = `FREE (${difficulty.toUpperCase()})`;
+    metaKey = `free_${difficulty}`;
   }
 
   setBossEffect(isBoss);
@@ -137,11 +140,13 @@ function startGame(isRetry = false) {
   resetRoundState();
   updateHeaderStatus(stageLabel);
 
-  if (isRetry && state.initialTilesSnapshot.length > 0) {
-    state.tiles = restoreInitialBoard();
+  // 未クリアの同じステージ・難易度なら保存済みの配置を復元する
+  const restored = restoreInitialBoard(metaKey);
+  if (restored) {
+    state.tiles = restored;
   } else {
     const newTiles = createBoardTiles(settings.total, settings.types, difficulty === "hard");
-    saveInitialBoard(newTiles);
+    saveInitialBoard(metaKey, newTiles);
     state.tiles = newTiles;
   }
 
@@ -198,6 +203,8 @@ function endGame(isClear, message) {
   if (isClear) {
     sound.clear();
     state.streak++;
+    // クリアしたら保存盤面を破棄して次回は新しい盤面にする
+    clearSavedBoard();
     if (state.mode === "main") {
       incrementMainClearCount();
     }
