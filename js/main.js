@@ -1,5 +1,11 @@
 import { GAME_CONFIG, DIFFICULTY_SETTINGS } from "./config.js";
-import { state, incrementMainClearCount, resetRoundState } from "./state.js";
+import {
+  state,
+  incrementMainClearCount,
+  resetRoundState,
+  saveInitialBoard,
+  restoreInitialBoard
+} from "./state.js";
 import { createBoardTiles, resolveDockMatches } from "./board.js";
 import { sound } from "./sound.js";
 import { useUndoItem, useEscapeItem, useShuffleItem } from "./items.js";
@@ -32,7 +38,7 @@ function bindEvents() {
     updateHomeUI();
   });
 
-  els.btnStart.addEventListener("click", startGame);
+  els.btnStart.addEventListener("click", () => startGame(false));
   els.btnBackHome.addEventListener("click", returnHome);
 
   els.btnMute.addEventListener("click", () => {
@@ -40,7 +46,6 @@ function bindEvents() {
     els.btnMute.textContent = state.isMuted ? "🔇" : "🔊";
   });
 
-  // アイテムメニューの開閉ボタン
   const toggleBtn = document.getElementById("btn-toggle-items");
   const itemDrawer = document.getElementById("item-drawer");
   if (toggleBtn && itemDrawer) {
@@ -53,7 +58,6 @@ function bindEvents() {
     });
   }
 
-  // お助けアイテムの各ボタン（イベント委譲で確実に反応させる）
   document.addEventListener("click", (e) => {
     const itemBtn = e.target.closest(".item-btn");
     if (!itemBtn || itemBtn.disabled) return;
@@ -76,12 +80,13 @@ function bindEvents() {
 
   els.btnNext.addEventListener("click", () => {
     hideResultModal();
-    startGame();
+    startGame(false);
   });
 
+  // リトライ時は同じ配置で開始
   els.btnRetry.addEventListener("click", () => {
     hideResultModal();
-    startGame();
+    startGame(true);
   });
 
   els.btnContinue.addEventListener("click", handleContinue);
@@ -93,17 +98,15 @@ function bindEvents() {
 }
 
 function returnHome() {
-  clearInterval(state.timerId);
   state.isPlaying = false;
   setBossEffect(false);
   showScreen("home");
   updateHomeUI();
 }
 
-function startGame() {
+function startGame(isRetry = false) {
   showScreen("game");
 
-  // ステージ開始時はアイテムメニューを閉じた状態にリセット
   const toggleBtn = document.getElementById("btn-toggle-items");
   const itemDrawer = document.getElementById("item-drawer");
   if (toggleBtn && itemDrawer) {
@@ -131,12 +134,18 @@ function startGame() {
   if (isBoss) sound.boss();
 
   const settings = DIFFICULTY_SETTINGS[difficulty];
-  resetRoundState(settings.time);
+  resetRoundState();
   updateHeaderStatus(stageLabel);
 
-  state.tiles = createBoardTiles(settings.total, settings.types, difficulty === "hard");
+  if (isRetry && state.initialTilesSnapshot.length > 0) {
+    state.tiles = restoreInitialBoard();
+  } else {
+    const newTiles = createBoardTiles(settings.total, settings.types, difficulty === "hard");
+    saveInitialBoard(newTiles);
+    state.tiles = newTiles;
+  }
+
   refreshPlayfield();
-  startTimer();
 }
 
 function handleSelectTile(tile) {
@@ -171,19 +180,6 @@ function refreshPlayfield() {
   updateItemButtons();
 }
 
-function startTimer() {
-  clearInterval(state.timerId);
-  state.timerId = setInterval(() => {
-    if (!state.isPlaying) return;
-    state.timeLeft--;
-    els.timerDisplay.textContent = state.timeLeft;
-
-    if (state.timeLeft <= 0) {
-      endGame(false, "時間切れになってしまいました！");
-    }
-  }, 1000);
-}
-
 function checkGameStatus() {
   const remaining = state.tiles.filter((t) => !t.removed).length;
   if (remaining === 0) {
@@ -198,7 +194,6 @@ function checkGameStatus() {
 
 function endGame(isClear, message) {
   state.isPlaying = false;
-  clearInterval(state.timerId);
 
   if (isClear) {
     sound.clear();
@@ -216,8 +211,6 @@ function endGame(isClear, message) {
 
 function handleContinue() {
   hideResultModal();
-  state.timeLeft += GAME_CONFIG.CONTINUE_BONUS_TIME;
-  els.timerDisplay.textContent = state.timeLeft;
 
   const returnTiles = state.dock.splice(0, GAME_CONFIG.CONTINUE_RETURN_TILES);
   const returnedIds = new Set(returnTiles.map((t) => t.id));
@@ -231,7 +224,6 @@ function handleContinue() {
   state.isPlaying = true;
   sound.item();
   refreshPlayfield();
-  startTimer();
 }
 
 init();
