@@ -26,7 +26,8 @@ export function createBoardTiles(totalTiles, typeCount, isHard) {
     iconPool = interleaved;
   }
 
-  const patternType = Math.floor(Math.random() * 3);
+  // 2つに分ける配置を削除（0: ピラミッド型, 1: ランダム積層型）
+  const patternType = Math.floor(Math.random() * 2);
   const tiles = [];
 
   for (let i = 0; i < totalTiles; i++) {
@@ -34,17 +35,14 @@ export function createBoardTiles(totalTiles, typeCount, isHard) {
     let x, y;
 
     if (patternType === 0) {
+      // ピラミッド型
       const cols = 6 - Math.min(layer, 3);
       const col = i % cols;
       const row = Math.floor((i % 14) / cols);
       x = 170 - (cols * 48) / 2 + col * 48 + (layer % 2) * 8;
       y = 30 + row * 54 - layer * 4;
-    } else if (patternType === 1) {
-      const isRight = i % 2 === 0;
-      const localIdx = Math.floor(i / 2) % 9;
-      x = (isRight ? 185 : 35) + (localIdx % 3) * 44;
-      y = 40 + Math.floor(localIdx / 3) * 52 - layer * 5;
     } else {
+      // ランダム積層型
       x = 30 + Math.floor(Math.random() * 6) * 46;
       y = 25 + Math.floor(Math.random() * 5) * 52 - layer * 3;
     }
@@ -62,7 +60,6 @@ export function isTileBlocked(target, allTiles) {
   });
 }
 
-// 3つ揃い消去処理（消去が発生したら matched: true を返す）
 export function resolveDockMatches(dock) {
   const counts = {};
   dock.forEach((t) => {
@@ -90,4 +87,3 @@ export function resolveDockMatches(dock) {
 
   return { updatedDock, matched, matchedIds };
 }
-
