@@ -5,7 +5,7 @@ export function createBoardTiles(totalTiles, typeCount, isHard) {
   const randomGenre = GENRES[genreKeys[Math.floor(Math.random() * genreKeys.length)]];
   const selectedIcons = [...randomGenre].sort(() => Math.random() - 0.5).slice(0, typeCount);
 
-  let iconPool = [];
+  let iconPool = new Array();
   const sets = totalTiles / GAME_CONFIG.MATCH_COUNT;
   for (let i = 0; i < sets; i++) {
     const icon = selectedIcons[i % selectedIcons.length];
@@ -17,7 +17,7 @@ export function createBoardTiles(totalTiles, typeCount, isHard) {
   if (!isHard) {
     iconPool.sort(() => Math.random() - 0.5);
   } else {
-    const interleaved = [];
+    const interleaved = new Array();
     for (let offset = 0; offset < GAME_CONFIG.MATCH_COUNT; offset++) {
       for (let i = offset; i < iconPool.length; i += GAME_CONFIG.MATCH_COUNT) {
         interleaved.push(iconPool[i]);
@@ -26,9 +26,8 @@ export function createBoardTiles(totalTiles, typeCount, isHard) {
     iconPool = interleaved;
   }
 
-  // 0: ピラミッド型, 1: ランダム積層型（左右分割なし）
   const patternType = Math.floor(Math.random() * 2);
-  const tiles = [];
+  const tiles = new Array();
 
   for (let i = 0; i < totalTiles; i++) {
     const layer = Math.floor(i / 14);
