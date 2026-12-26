@@ -7,11 +7,10 @@ export const state = {
   mainClearCount: Number(localStorage.getItem(STORAGE_KEY) || 0),
   streak: 0,
   tiles: [],
+  initialTilesSnapshot: [], // リトライ用の初期配置保存データ
   dock: [],
-  history: [], // 1手戻す用のタイルID履歴
+  history: [],
   items: { ...GAME_CONFIG.INITIAL_ITEMS },
-  timeLeft: 90,
-  timerId: null,
   isPlaying: false,
   isMuted: false
 };
@@ -21,11 +20,19 @@ export function incrementMainClearCount() {
   localStorage.setItem(STORAGE_KEY, state.mainClearCount);
 }
 
-export function resetRoundState(initialTime) {
+export function resetRoundState() {
   state.dock = [];
   state.history = [];
   state.items = { ...GAME_CONFIG.INITIAL_ITEMS };
-  state.timeLeft = initialTime;
   state.isPlaying = true;
 }
 
+// 初期盤面をディープコピーして保存
+export function saveInitialBoard(tiles) {
+  state.initialTilesSnapshot = tiles.map((t) => ({ ...t }));
+}
+
+// 保存した初期盤面から新しい配列を復元
+export function restoreInitialBoard() {
+  return state.initialTilesSnapshot.map((t) => ({ ...t, removed: false }));
+}
