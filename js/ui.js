@@ -17,7 +17,6 @@ export const els = {
   btnMute: document.getElementById("btn-mute"),
   stageBadge: document.getElementById("stage-badge"),
   streakCount: document.getElementById("streak-count"),
-  timerDisplay: document.getElementById("timer-display"),
   bossBanner: document.getElementById("boss-banner"),
   boardContainer: document.getElementById("board-container"),
   dockContainer: document.getElementById("dock-container"),
@@ -70,7 +69,6 @@ export function setBossEffect(isBoss) {
 export function updateHeaderStatus(stageText) {
   if (stageText) els.stageBadge.textContent = stageText;
   els.streakCount.textContent = state.streak;
-  els.timerDisplay.textContent = state.timeLeft;
 }
 
 export function updateItemButtons() {
@@ -139,4 +137,3 @@ export function showResultModal(isClear, message) {
 export function hideResultModal() {
   els.resultModal.classList.add("hidden");
 }
-
